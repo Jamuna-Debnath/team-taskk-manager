@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TeamFlow | Modern Task Management</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg: #f8fafc;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e2e8f0;
+            margin-bottom: 24px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 24px;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0 20px 0;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        button {
+            cursor: pointer;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.2s;
+            width: 100%;
+        }
+
+        button:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        button.secondary {
+            background: #f1f5f9;
+            color: var(--text-main);
+            border: 1px solid #e2e8f0;
+        }
+
+        .task-item {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .status-todo {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .status-done {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-rocket"></i> Task Manager</h1>
+            <button id="logoutBtn" class="hidden" onclick="logout()" style="width: auto;">Logout</button>
+        </header>
+
+        <div id="authSection" class="card" style="max-width: 450px; margin: 40px auto;">
+            <h2 id="authTitle" style="text-align:center; margin-bottom: 30px;">Sign In</h2>
+
+            <div id="signupFields" class="hidden">
+                <label>Full Name</label>
+                <input type="text" id="name" placeholder="Enter your name">
+            </div>
+
+            <label>Email Address</label>
+            <input type="email" id="email" placeholder="name@company.com">
+
+            <label>Password</label>
+            <input type="password" id="password" placeholder="••••••••">
+
+            <div id="roleField" class="hidden">
+                <label>Account Type</label>
+                <select id="role">
+                    <option value="Member">Team Member</option>
+                    <option value="Admin">Project Manager (Admin)</option>
+                </select>
+            </div>
+
+            <button id="mainAuthBtn" onclick="authAction('login')">Login to Workspace</button>
+            <p style="text-align: center; font-size: 14px; margin-top: 20px;">
+                <a href="#" id="toggleAuth" onclick="toggleAuthMode()">Need an account? Sign up</a>
+            </p>
+        </div>
+
+        <div id="mainDashboard" class="hidden">
+            <div class="dashboard-grid">
+                <aside id="adminControls" class="hidden">
+                    <div class="card">
+                        <h3><i class="fas fa-plus-circle"></i> New Task</h3>
+                        <input type="text" id="taskTitle" placeholder="Task Title">
+                        <textarea id="taskDesc" rows="3" placeholder="Task Description"></textarea>
+                        <label>Assign To</label>
+                        <select id="assignToUser">
+                        </select>
+                        <button onclick="createTask()">Create & Assign</button>
+                    </div>
+                </aside>
+
+                <main>
+                    <div class="card">
+                        <h3><i class="fas fa-list-check"></i> My Project Tasks</h3>
+                        <div id="taskList">
+                            <p style="color: var(--text-muted);">No tasks assigned yet.</p>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        let isLoginMode = true;
+
+        // Check if already logged in
+        window.onload = () => {
+            if (localStorage.getItem('token')) {
+                showDashboard();
+            }
+        };
+
+        function toggleAuthMode() {
+            isLoginMode = !isLoginMode;
+            document.getElementById('authTitle').innerText = isLoginMode ? 'Sign In' : 'Create Account';
+            document.getElementById('signupFields').classList.toggle('hidden', isLoginMode);
+            document.getElementById('roleField').classList.toggle('hidden', isLoginMode);
+            document.getElementById('mainAuthBtn').innerText = isLoginMode ? 'Login to Workspace' : 'Register Now';
+            document.getElementById('toggleAuth').innerText = isLoginMode ? 'Need an account? Sign up' : 'Have an account? Login';
+            document.getElementById('mainAuthBtn').setAttribute('onclick', `authAction('${isLoginMode ? 'login' : 'signup'}')`);
+        }
+
+        async function authAction(type) {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const name = document.getElementById('name').value;
+            const role = document.getElementById('role').value;
+
+            try {
+                const res = await fetch(`${API_URL}/auth/${type}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password, name, role })
+                });
+                const data = await res.json();
+
+                if (data.token) {
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('role', data.user.role); // If data.user is missing, this crashes!
+                    showDashboard();
+                }
+                else {
+                    alert(data.message || 'Authentication failed');
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        function showDashboard() {
+            document.getElementById('authSection').classList.add('hidden');
+            document.getElementById('mainDashboard').classList.remove('hidden');
+            document.getElementById('logoutBtn').classList.remove('hidden');
+
+            if (localStorage.getItem('role') === 'Admin') {
+                document.getElementById('adminControls').classList.remove('hidden');
+                loadUsers();
+            }
+            loadTasks();
+        }
+
+        async function loadUsers() {
+            const res = await fetch(`${API_URL}/users`, {
+                headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+            });
+            const users = await res.json();
+            const select = document.getElementById('assignToUser');
+            select.innerHTML = users.map(u => `<option value="${u._id}">${u.name} (${u.role})</option>`).join('');
+        }
+
+        async function loadTasks() {
+            const res = await fetch(`${API_URL}/tasks`, {
+                headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+            });
+            const tasks = await res.json();
+            const container = document.getElementById('taskList');
+
+            if (tasks.length === 0) {
+                container.innerHTML = '<p>No tasks found.</p>';
+                return;
+            }
+
+            container.innerHTML = tasks.map(t => `
+            <div class="task-item">
+                <div>
+                    <strong>${t.title}</strong>
+                    <p style="margin:5px 0; font-size:13px; color:var(--text-muted)">${t.description}</p>
+                    <span class="badge ${t.status === 'Done' ? 'status-done' : 'status-todo'}">${t.status}</span>
+                </div>
+                ${t.status !== 'Done' ? `<button style="width:auto; padding:5px 10px; font-size:12px" onclick="updateStatus('${t._id}', 'Done')">Complete</button>` : ''}
+            </div>
+        `).join('');
+        }
+
+        async function createTask() {
+            const title = document.getElementById('taskTitle').value;
+            const description = document.getElementById('taskDesc').value;
+            const assignedTo = document.getElementById('assignToUser').value;
+
+            await fetch(`${API_URL}/tasks`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                },
+                body: JSON.stringify({ title, description, assignedTo })
+            });
+
+            alert('Task assigned!');
+            loadTasks();
+        }
+
+        async function updateStatus(id, status) {
+            await fetch(`${API_URL}/tasks/${id}`, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                },
+                body: JSON.stringify({ status })
+            });
+            loadTasks();
+        }
+
+        function logout() {
+            localStorage.clear();
+            location.reload();
+        }
+    </script>
+
+</body>
+
+</html>
